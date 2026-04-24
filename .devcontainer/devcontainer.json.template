@@ -1,0 +1,35 @@
+{
+    "name": "Python 3 (dagster-testing)",
+    "build": {
+        "dockerfile": "Dockerfile",
+        "args": {
+            "PLATFORM": "arm64"
+        }
+    },
+
+    "mounts": [
+        "source=${localWorkspaceFolder}/data,target=/workspaces/dagster-testing/data,type=bind,consistency=cached",
+        "source=${localWorkspaceFolder}/outputs,target=/workspaces/dagster-testing/outputs,type=bind,consistency=cached"
+    ],
+
+    "forwardPorts": [3000],
+    "portsAttributes": {
+        "3000": { "label": "Dagster UI", "onAutoForward": "notify" }
+    },
+
+    "containerEnv": {
+        "DAGSTER_HOME": "/root/.dagster_home"
+    },
+
+    "runArgs": ["--shm-size=2gb"],
+
+    "remoteUser": "root",
+
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-python.python"
+            ]
+        }
+    }
+}

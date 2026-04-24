@@ -1,0 +1,21 @@
+version: 2
+
+sources:
+  - name: raw
+    description: "Raw ingested documents written by the Dagster ingested_text asset"
+    schema: "{{ 'main' if target.type == 'duckdb' else 'public' }}"
+    tables:
+      - name: documents
+        description: "One row per .txt file, written on every successful ingestion"
+        meta:
+          dagster:
+            asset_key: ["ingested_text"]
+        columns:
+          - name: filename_stem
+            description: "Filename without extension; primary key"
+          - name: source_path
+            description: "Absolute path to the source .txt file"
+          - name: content
+            description: "Full text content of the file"
+          - name: ingested_at
+            description: "Timestamp of last ingestion"

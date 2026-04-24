@@ -1,0 +1,15 @@
+name: 'dagster_testing'
+version: '1.0.0'
+config-version: 2
+
+profile: 'dagster_testing'
+
+model-paths: ["models"]
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  dagster_testing:
+    +materialized: table
