@@ -51,7 +51,7 @@ class DocumentDatabase(ConfigurableResource):
                     ON CONFLICT (filename_stem) DO UPDATE SET
                         source_path = excluded.source_path,
                         content     = excluded.content,
-                        ingested_at = CURRENT_TIMESTAMP
+                        ingested_at = now()
                     """,
                     [filename_stem, source_path, content],
                 )

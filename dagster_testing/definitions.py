@@ -10,8 +10,6 @@ from dagster_testing.jobs import text_to_pdf_job
 from dagster_testing.resources import DocumentDatabase
 from dagster_testing.sensors import text_file_sensor
 
-dbt_project.prepare_if_dev()
-
 python_assets = load_assets_from_modules([assets])
 
 defs = Definitions(

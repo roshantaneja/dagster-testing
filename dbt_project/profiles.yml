@@ -3,7 +3,7 @@ dagster_testing:
   outputs:
     dev:
       type: duckdb
-      path: "{{ env_var('DUCKDB_PATH', 'data/dagster_testing.duckdb') }}"
+      path: "{{ env_var('DUCKDB_PATH', '../data/dagster_testing.duckdb') }}"
       schema: main
       threads: 4
     prod:
