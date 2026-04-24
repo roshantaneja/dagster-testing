@@ -1,7 +1,7 @@
 [project]
 name = "dagster_testing"
 version = "0.1.0"
-description = "Add your description here"
+description = "Drop-and-ingest pipeline: Dagster + dbt + DuckDB/Postgres — converts watched .txt files to PDFs via a sensor-driven asset pipeline"
 readme = "README.md"
 requires-python = ">=3.10,<3.15"
 dependencies = [

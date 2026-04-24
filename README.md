@@ -1,47 +1,74 @@
-# dagster_testing
+# dagster-testing
 
-This is a [Dagster](https://dagster.io/) project scaffolded with [`dagster project scaffold`](https://docs.dagster.io/guides/build/projects/creating-a-new-project).
+A proof-of-concept Dagster pipeline that watches a folder for `.txt` files and converts them to PDFs, using dbt as the transformation layer and DuckDB (dev) or Postgres (prod) as the database.
 
-## Getting started
+## How it works
 
-First, install your Dagster code location as a Python package. By using the --editable flag, pip will install your Python package in ["editable mode"](https://pip.pypa.io/en/latest/topics/local-project-installs/#editable-installs) so that as you develop, local code changes will automatically apply.
+1. A **sensor** polls `data/` every 10 seconds for new or updated `.txt` files
+2. Each file triggers a run: the text is read and upserted into a `documents` table
+3. **dbt** transforms `documents` → `documents_cleaned` (trims whitespace, adds `char_count`)
+4. The cleaned content is pulled back and written to `outputs/<filename>.pdf` via ReportLab
+
+## Quickstart
 
 ```bash
+# 1. Install dependencies
 pip install -e ".[dev]"
-```
 
-Then, start the Dagster UI web server:
+# 2. Generate the dbt manifest (required before first run)
+cd dbt_project && dbt parse && cd ..
 
-```bash
+# 3. Create data directories
+mkdir -p data outputs
+
+# 4. Start Dagster (UI + daemon)
 dagster dev
 ```
 
-Open http://localhost:3000 with your browser to see the project.
+Open http://localhost:3000, enable the `text_file_sensor`, then drop any `.txt` file into `data/`. A PDF will appear in `outputs/` within seconds.
 
-You can start writing assets in `dagster_testing/assets.py`. The assets are automatically loaded into the Dagster code location as you define them.
+## Configuration
 
-## Development
+Copy `.env.example` to `.env` (or set env vars directly):
 
-### Adding new Python dependencies
+| Variable | Default | Description |
+|---|---|---|
+| `DATA_FOLDER` | `data/` | Folder to watch for `.txt` files |
+| `OUTPUT_FOLDER` | `outputs/` | Folder for generated PDFs |
+| `DB_TYPE` | `duckdb` | `duckdb` or `postgres` |
+| `DUCKDB_PATH` | `data/dagster_testing.duckdb` | DuckDB file path (use absolute path if overriding) |
+| `DBT_TARGET` | `dev` | dbt profile target (`dev`=DuckDB, `prod`=Postgres) |
+| `POSTGRES_HOST` | `localhost` | Postgres host (prod only) |
+| `POSTGRES_PORT` | `5432` | Postgres port (prod only) |
+| `POSTGRES_USER` | — | Postgres user (prod only) |
+| `POSTGRES_PASSWORD` | — | Postgres password (prod only) |
+| `POSTGRES_DB` | `dagster_testing` | Postgres database name (prod only) |
 
-You can specify new Python dependencies in `setup.py`.
+## Project structure
 
-### Unit testing
+```
+dagster_testing/
+  assets.py        # ingested_text + text_to_pdf assets
+  dbt_assets.py    # @dbt_assets wrapper (dbt_documents)
+  resources.py     # DocumentDatabase (DuckDB/Postgres unified)
+  jobs.py          # text_to_pdf_job
+  sensors.py       # text_file_sensor
+  definitions.py   # Definitions entry point
 
-Tests are in the `dagster_testing_tests` directory and you can run tests using `pytest`:
+dbt_project/
+  dbt_project.yml
+  profiles.yml     # dev=DuckDB, prod=Postgres
+  models/
+    sources.yml           # links dbt source to ingested_text asset
+    documents_cleaned.sql # trim + char_count transform
+```
+
+## Dev container
+
+A devcontainer config is included in `.devcontainer/`. It mounts `data/` and `outputs/` from the host and forwards port 3000. Targets Apple Silicon (`arm64`).
+
+## Running tests
 
 ```bash
 pytest dagster_testing_tests
 ```
-
-### Schedules and sensors
-
-If you want to enable Dagster [Schedules](https://docs.dagster.io/guides/automate/schedules/) or [Sensors](https://docs.dagster.io/guides/automate/sensors/) for your jobs, the [Dagster Daemon](https://docs.dagster.io/guides/deploy/execution/dagster-daemon) process must be running. This is done automatically when you run `dagster dev`.
-
-Once your Dagster Daemon is running, you can start turning on schedules and sensors for your jobs.
-
-## Deploy on Dagster+
-
-The easiest way to deploy your Dagster project is to use Dagster+.
-
-Check out the [Dagster+ documentation](https://docs.dagster.io/dagster-plus/) to learn more.
