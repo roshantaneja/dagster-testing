@@ -1,0 +1,35 @@
+# ignore basic python artifacts
+.env
+**/__pycache__/
+**/*.py[cod]
+**/*$py.class
+# ignore duckdb
+*.duckdb
+*.wal
+
+# devtools
+.ruff_cache
+.pytest_cache
+.vscode
+.devcontainer/devcontainer.json
+.cursor/
+.claude/
+
+**/.DS_Store
+.DS_Store
+
+# dbt
+target/
+dbt_packages/
+logs/
+**/.user.yml
+
+# Dashboard (evidence)
+**/.ddb
+**/node_modules
+**/.evidence
+
+# ignore local writes (but not the folder)
+data/
+outputs/
+
